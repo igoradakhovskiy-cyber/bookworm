@@ -6,8 +6,10 @@ import { configureToolEnvironment } from "./scripts/tool-environment.mjs";
 import { sites } from "./scripts/vite/sites-vite-plugin";
 import { connectorPreview } from "./scripts/vite/connector-preview-plugin.mjs";
 
-const SITE_CREATOR_PLACEHOLDER_DATABASE_ID =
-  "00000000-0000-4000-8000-000000000000";
+// Cloudflare Worker "bookworm" and its D1 database "bookworm-db" (created 30.11.2026).
+const WORKER_NAME = "bookworm";
+const D1_DATABASE_NAME = "bookworm-db";
+const D1_DATABASE_ID = "101b662b-44f0-4992-9d22-a4c54a5fb363";
 
 const { d1, r2 } = hostingConfig;
 
@@ -16,14 +18,15 @@ const isCodexSeatbeltSandbox = process.env.CODEX_SANDBOX === "seatbelt";
 const managedLinux = readExecutionProfile() === "managed-linux";
 
 const localBindingConfig = {
+  name: WORKER_NAME,
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
   d1_databases: d1
     ? [
         {
           binding: d1,
-          database_name: "site-creator-d1",
-          database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID,
+          database_name: D1_DATABASE_NAME,
+          database_id: D1_DATABASE_ID,
         },
       ]
     : [],

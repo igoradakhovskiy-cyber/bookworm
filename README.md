@@ -1,8 +1,14 @@
 # Bookworm
 
-Каталог книжного клуба с книгами из голосований, архивом прочитанного и оценками. В репозитории находятся исходники, данные каталога, обложки и файлы книг. [Открыть Bookworm](https://bookworm-club-library.unjam.chatgpt.site/)
+Каталог книжного клуба с книгами из голосований, архивом прочитанного и оценками. В репозитории находятся исходники, данные каталога, обложки и файлы книг.
 
-Чтобы открыть локальную версию, установи зависимости через `npm run install:ci` и запусти `npm run dev`. Для локальной проверки оценок примени миграцию `drizzle/0000_premium_sleeper.sql` по инструкции ниже. Опубликованный сайт использует авторизацию Sites и хранит оценки в Cloudflare D1.
+## Хостинг на Cloudflare
+
+Сайт работает как Cloudflare Worker `bookworm` с автодеплоем из ветки `main` (Workers Builds: сборка `npm run build`, выкладка `npx wrangler deploy`). Имя Worker и база D1 `bookworm-db` прописаны в `vite.config.ts`.
+
+Оценки ставятся без входа: браузер получает анонимный идентификатор в cookie `bw_voter`, по нему можно изменить свою оценку. Таблица `book_ratings` создаётся автоматически при первом запросе к `/api/ratings`. Вход через ChatGPT (`app/chatgpt-auth.ts`) остался от хостинга ChatGPT Sites и на Cloudflare не используется.
+
+Локально: `npm run install:ci`, затем `npm run dev`, или `npm run build` и `npm start` для проверки собранного Worker.
 
 ## Development reference
 
