@@ -14,7 +14,7 @@ export type Book = {
   author: string;
   summary: string;
   annotations: { text: string; dates: string[] }[];
-  status: "candidate" | "read";
+  status: "candidate" | "read" | "unfinished";
   proposalDates: string[];
   pollDates: string[];
   readDate: string | null;

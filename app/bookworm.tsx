@@ -147,6 +147,7 @@ function BookCard({ book, dateField, priority, rating, canVote, phase, busy, vot
   annotationIndex: number; readerId: string; readerOpen: boolean; toggleReader: (trigger: HTMLButtonElement) => void;
 }) {
   const isRead = book.status === "read";
+  const isUnfinished = book.status === "unfinished";
   const dates = [...book[dateField]].reverse();
   const annotation = book.annotations[annotationIndex];
   const description = annotation?.text ?? book.summary;
@@ -161,6 +162,8 @@ function BookCard({ book, dateField, priority, rating, canVote, phase, busy, vot
         <div className="book-meta">
           {isRead ? (
             book.readContext ?? (book.readDate ? `Обсудили ${labelDate(book.readDate)}` : "Прочитано в клубе")
+          ) : isUnfinished ? (
+            book.readDate ? `Выбрали ${labelDate(book.readDate)} · не дочитали` : "Не дочитали"
           ) : dates.length === 1 ? (
             <time dateTime={dates[0]}>{labelDate(dates[0])}</time>
           ) : (
@@ -193,7 +196,7 @@ function BookCard({ book, dateField, priority, rating, canVote, phase, busy, vot
           {isRead ? <>
             <RatingControl rating={rating} title={book.title} canVote={canVote} phase={phase} busy={busy} vote={vote} />
             <Downloads book={book} />
-          </> : <CopyBook key={annotationIndex} book={book} description={description} />}
+          </> : isUnfinished ? <Downloads book={book} /> : <CopyBook key={annotationIndex} book={book} description={description} />}
         </div>
       </div>
     </article>
@@ -280,8 +283,8 @@ export function Bookworm({ books, initialView }: { books: Book[]; initialView: V
       const searchable = normal(`${book.title} ${book.author}`);
       return terms.every((term) => searchable.includes(term));
     }).sort((a, b) => {
-      const aDate = view === "read" ? a.readDate ?? "" : a[dateField].at(-1) ?? "";
-      const bDate = view === "read" ? b.readDate ?? "" : b[dateField].at(-1) ?? "";
+      const aDate = view !== "candidate" ? a.readDate ?? "" : a[dateField].at(-1) ?? "";
+      const bDate = view !== "candidate" ? b.readDate ?? "" : b[dateField].at(-1) ?? "";
       return bDate.localeCompare(aDate) || a.title.localeCompare(b.title, "ru");
     });
   }, [books, dateField, from, invalidDates, query, to, view]);
@@ -335,7 +338,7 @@ export function Bookworm({ books, initialView }: { books: Book[]; initialView: V
     setPhase("loading");
     const url = new URL(window.location.href);
     if (next === "candidate") url.searchParams.delete("view");
-    else url.searchParams.set("view", "read");
+    else url.searchParams.set("view", next);
     window.history.replaceState(null, "", url);
   }
 
@@ -370,7 +373,8 @@ export function Bookworm({ books, initialView }: { books: Book[]; initialView: V
 
   const featured = heroBookIds.map((id) => books.find((book) => book.id === id)).filter((book): book is Book => !!book);
   const countRead = books.filter((book) => book.status === "read").length;
-  const countCandidate = books.length - countRead;
+  const countUnfinished = books.filter((book) => book.status === "unfinished").length;
+  const countCandidate = books.filter((book) => book.status === "candidate").length;
   return (
     <>
       <a className="skip-link" href="#catalog">К каталогу</a>
@@ -393,11 +397,13 @@ export function Bookworm({ books, initialView }: { books: Book[]; initialView: V
           <nav className="view-switch" aria-label="Разделы каталога">
             <button type="button" aria-pressed={view === "candidate"} onClick={() => selectView("candidate")}>Не выбраны <span>{countCandidate}</span></button>
             <button type="button" aria-pressed={view === "read"} onClick={() => selectView("read")}>Прочитаны <span>{countRead}</span></button>
+            <button type="button" aria-pressed={view === "unfinished"} onClick={() => selectView("unfinished")}>Не дочитали <span>{countUnfinished}</span></button>
           </nav>
           <div className="catalog-intro">
             <div>
-              <h2>{view === "candidate" ? "Книги из голосований" : "Прочитанное клубом"}</h2>
+              <h2>{view === "candidate" ? "Книги из голосований" : view === "read" ? "Прочитанное клубом" : "Выбрали, но не дочитали"}</h2>
               {view === "read" && <p>Поставьте от одной до пяти звёзд. Свою оценку можно изменить.</p>}
+              {view === "unfinished" && <p>Эти книги победили в голосовании, но клуб не закончил их читать. Файлы остались, если захочется вернуться.</p>}
             </div>
             <span className="result-count" aria-live="polite">Показано {Math.min(filtered.length, visible)} из {filtered.length}</span>
           </div>

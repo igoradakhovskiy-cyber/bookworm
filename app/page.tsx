@@ -7,5 +7,6 @@ export default async function Page({
   searchParams: Promise<{ view?: string }>;
 }) {
   const { view } = await searchParams;
-  return <Bookworm books={books} initialView={view === "read" ? "read" : "candidate"} />;
+  const initialView = view === "read" || view === "unfinished" ? view : "candidate";
+  return <Bookworm books={books} initialView={initialView} />;
 }

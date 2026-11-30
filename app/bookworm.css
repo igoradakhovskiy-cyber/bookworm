@@ -218,7 +218,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   .hero-book-0 { left: 10%; top: 16px; }
   .hero-book-1 { left: 34%; }
   .hero-book-2 { left: 59%; top: 15px; }
-  .view-switch button { padding-inline: 11px; font-size: .9rem; }
+  .view-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .view-switch button { flex-direction: column; justify-content: center; gap: 4px; padding: 7px 4px; border-radius: 16px; font-size: .88rem; }
   .catalog-intro { flex-wrap: wrap; gap: 5px; }
   .filters { gap: 9px; }
   .search-field { width: 100%; }
