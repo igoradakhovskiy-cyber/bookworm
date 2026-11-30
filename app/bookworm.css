@@ -117,6 +117,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
   --reader-padding: clamp(20px, 2.5vw, 32px);
   --reader-offset-x: 18px;
   --reader-offset-y: 0;
+  --reader-cover-width: 42px;
 }
 @keyframes reader-slide-in {
   from { opacity: 0; transform: translate(var(--reader-offset-x), var(--reader-offset-y)); }
@@ -124,14 +125,17 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 }
 .reader-header {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  /* Fixed cover column: iOS Safari sizes an "auto" column by the image's intrinsic width,
+     which squeezed the title into one letter per line on phones. */
+  grid-template-columns: var(--reader-cover-width) minmax(0, 1fr) 44px;
   align-items: center;
   gap: 15px;
   padding: 18px var(--reader-padding);
   background: var(--lilac);
   border-bottom: 1px solid var(--rule);
 }
-.reader-cover .cover { height: 63px; }
+.reader-cover { inline-size: var(--reader-cover-width); }
+.reader-cover .cover { inline-size: var(--reader-cover-width); block-size: auto; aspect-ratio: 2/3; }
 .reader-cover .cover-placeholder { padding: 3px; }
 .reader-cover .cover-placeholder :is(span, em) { display: none; }
 .reader-heading h2 { margin: 0 0 7px; font: 650 clamp(1.25rem, 2.3vw, 1.76rem)/1.14 var(--display); letter-spacing: -.028em; overflow-wrap: anywhere; }
@@ -198,7 +202,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
     --reader-offset-y: 22px;
   }
   .reader-header { padding-block: 14px; }
-  .reader-cover .cover { height: 54px; }
+  .book-reader { --reader-cover-width: 36px; }
   .reader-body { padding-block: 16px 20px; }
 }
 @media (max-width: 450px) {
