@@ -193,10 +193,10 @@ function BookCard({ book, dateField, priority, rating, canVote, phase, busy, vot
           )}
         </div>
         <div className="book-actions">
-          {isRead ? <>
+          {isRead || isUnfinished ? <>
             <RatingControl rating={rating} title={book.title} canVote={canVote} phase={phase} busy={busy} vote={vote} />
             <Downloads book={book} />
-          </> : isUnfinished ? <Downloads book={book} /> : <CopyBook key={annotationIndex} book={book} description={description} />}
+          </> : <CopyBook key={annotationIndex} book={book} description={description} />}
         </div>
       </div>
     </article>
@@ -296,7 +296,7 @@ export function Bookworm({ books, initialView }: { books: Book[]; initialView: V
   }, [announcement]);
 
   useEffect(() => {
-    if (view !== "read") return;
+    if (view === "candidate") return;
     const controller = new AbortController();
     fetch("/api/ratings", { signal: controller.signal, cache: "no-store" })
       .then(async (response) => {
@@ -403,7 +403,7 @@ export function Bookworm({ books, initialView }: { books: Book[]; initialView: V
             <div>
               <h2>{view === "candidate" ? "Книги из голосований" : view === "read" ? "Прочитанное клубом" : "Выбрали, но не дочитали"}</h2>
               {view === "read" && <p>Поставьте от одной до пяти звёзд. Свою оценку можно изменить.</p>}
-              {view === "unfinished" && <p>Эти книги победили в голосовании, но клуб не закончил их читать. Файлы остались, если захочется вернуться.</p>}
+              {view === "unfinished" && <p>Эти книги победили в голосовании, но клуб не закончил их читать. Если вы читали, поставьте от одной до пяти звёзд.</p>}
             </div>
             <span className="result-count" aria-live="polite">Показано {Math.min(filtered.length, visible)} из {filtered.length}</span>
           </div>
@@ -433,7 +433,7 @@ export function Bookworm({ books, initialView }: { books: Book[]; initialView: V
               <button type="button" className="reset-button" onClick={reset}><X size={16} aria-hidden />Сбросить</button>
             )}
           </form>
-          {view === "read" && phase === "error" && <button className="more-button rating-retry" onClick={() => { setPhase("loading"); setRetry((value) => value + 1); }}>Повторить загрузку оценок</button>}
+          {view !== "candidate" && phase === "error" && <button className="more-button rating-retry" onClick={() => { setPhase("loading"); setRetry((value) => value + 1); }}>Повторить загрузку оценок</button>}
           {filtered.length ? (
             <div className="book-grid">
               {filtered.slice(0, visible).map((book, i) => (

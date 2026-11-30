@@ -9,7 +9,8 @@ const VOTER_COOKIE = "bw_voter";
 const VOTER_MAX_AGE = 60 * 60 * 24 * 365 * 2;
 const VOTER_ID = /^[0-9a-f-]{36}$/;
 
-const readable = new Set(books.filter((book) => book.status === "read").map((book) => book.id));
+// Books chosen by vote can be rated, whether the club finished them or not.
+const readable = new Set(books.filter((book) => book.status !== "candidate").map((book) => book.id));
 const summaryQuery = `
   SELECT book_id, COUNT(*) AS votes, AVG(stars) AS average,
          MAX(CASE WHEN voter_id = ? THEN stars END) AS mine
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object" || !("bookId" in body) || !("stars" in body)
     || typeof body.bookId !== "string" || !readable.has(body.bookId)
     || typeof body.stars !== "number" || !Number.isInteger(body.stars) || body.stars < 1 || body.stars > 5) {
-    return json({ error: "Выберите от 1 до 5 звёзд для прочитанной книги." }, 400);
+    return json({ error: "Выберите от 1 до 5 звёзд для выбранной клубом книги." }, 400);
   }
   const { bookId, stars } = body;
   await ensureTable(env.DB);
